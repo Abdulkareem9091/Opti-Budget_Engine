@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard • Opti-Budget Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        /* KEEPING ORIGINAL CSS */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Rajdhani',sans-serif; color:white; background:#000; min-height:100vh; }
+        .video-bg { position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1; }
+        .video-bg video { width:100vw; height:100vh; object-fit:cover; }
+        .overlay { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); }
+        .navbar { position:fixed; top:0; width:100%; padding:1rem 5%; background:rgba(0,0,0,0.8); backdrop-filter:blur(12px); display:flex; justify-content:space-between; align-items:center; z-index:1000; border-bottom:1px solid rgba(255,255,255,0.2); }
+        .logo { font-family:'Orbitron',sans-serif; font-size:2.2rem; color:white; }
+        .nav-links a { color:white; margin:0 0.5rem; text-decoration:none; padding:10px 15px; border-radius:50px; transition:0.3s; font-weight: 600; }
+        .nav-links a:hover { background:rgba(255,255,255,0.2); }
+        .nav-links a.ai-link { background: linear-gradient(90deg, #00ffea, #ff00c8); color: black !important; }
+        .nav-links a.ai-link:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(0, 255, 234, 0.5); }
+        .currency-selector { position: fixed; top: 100px; right: 30px; z-index: 999; background: rgba(255,255,255,0.1); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.3); border-radius: 50px; padding: 8px 15px; display: flex; align-items: center; gap: 12px; }
+        .currency-selector label { font-weight: bold; font-size: 1.1rem; }
+        .currency-selector select { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.4); border-radius: 30px; padding: 8px 15px; font-size: 1rem; outline: none; }
+        .currency-selector select option { background: #000; color: white; }
+        .container { padding:130px 5% 50px; max-width:1400px; margin:0 auto; }
+        .page-title { font-family:'Orbitron',sans-serif; font-size:3.5rem; text-align:center; margin-bottom:30px; }
+        .stats-cards .card { background: rgba(255,255,255,0.1); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.2); border-radius: 15px; transition: 0.3s; text-align:center; }
+        .stats-cards .card:hover { transform:translateY(-10px); box-shadow:0 0 30px rgba(255,255,255,0.2); }
+        .card h2 { font-size:2.8rem; margin:15px 0; }
+        .chart-container { background:rgba(255,255,255,0.1); padding:30px; border-radius:20px; margin:40px 0; }
+        .table-dark { background:rgba(255,255,255,0.1); border-radius:15px; overflow:hidden; }
+        .floating-btns { position:fixed; bottom:30px; right:30px; display: flex; flex-direction: column; gap: 15px; z-index: 1001; }
+        .add-btn, .ai-float-btn { width:70px; height:70px; border-radius:50%; font-size:2rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:0.4s; text-decoration: none; border: none; }
+        .add-btn { background:white; color:black; box-shadow:0 0 30px rgba(255,255,255,0.4); }
+        .ai-float-btn { background: linear-gradient(135deg, #00ffea, #ff00c8); color: black; box-shadow:0 0 30px rgba(0,255,234,0.4); }
+        .add-btn:hover, .ai-float-btn:hover { transform:scale(1.15) rotate(90deg); }
+        .ai-float-btn:hover { transform:scale(1.15); }
+        .flash { padding:15px; background:rgba(255,255,255,0.2); margin:20px auto; max-width:900px; border-radius:10px; text-align:center; }
+        .advanced-analysis { margin-top:80px; }
+        .analysis-title { font-family:'Orbitron',sans-serif; font-size:2.8rem; text-align:center; margin-bottom:40px; }
+        .plotly-chart { background:rgba(255,255,255,0.08); padding:30px; border-radius:20px; margin:30px 0; }
+        .download-btn { display:block; margin:15px auto 0; padding:10px 30px; background:white; color:black; border:none; border-radius:50px; cursor:pointer; font-weight:bold; }
+        .download-btn:hover { background:#f0f0f0; }
+        footer { margin-top:100px; padding:30px; text-align:center; opacity:0.7; }
+        .pdf-report-btn { display: block; margin: 40px auto 20px; padding: 18px 50px; background: linear-gradient(135deg, #00ffea, #ff00c8); color: black; font-weight: bold; font-size: 1.4rem; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 0 40px rgba(0,255,234,0.6); transition: 0.4s; }
+        .pdf-report-btn:hover { transform: scale(1.1); box-shadow: 0 0 60px rgba(0,255,234,0.9); }
+    </style>
+</head>
+<body>
+    <div class="video-bg">
+        <video autoplay muted loop playsinline>
+            <source src="https://v.ftcdn.net/15/09/67/79/700_F_1509677980_BKxnU8RWwicYg1pZq0swdUGasH6UjfOc_ST.mp4" type="video/mp4">
+        </video>
+        <div class="overlay"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="logo">Opti-Budget Engine</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/add-expense">Add Expense</a>
+            <a href="/expenses">All Expenses</a>
+            <a href="/chatbot" class="ai-link"><i class="fas fa-robot"></i> AI Assistant</a>
+            <a href="/logout">Logout ({{ username }})</a>
+        </div>
+    </nav>
+
+    <div class="floating-btns">
+        <a href="/chatbot" class="ai-float-btn" title="Chat with AI"><i class="fas fa-comment-dots"></i></a>
+        <a href="/add-expense" class="add-btn" title="Add Transaction">+</a>
+    </div>
+
+    <div class="currency-selector">
+        <label for="currency-select">Currency:</label>
+        <select id="currency-select">
+            <option value="INR">INR - ₹ Indian Rupee</option>
+            <option value="USD">USD - $ US Dollar</option>
+            <option value="CAD">CAD - $ Canadian Dollar</option>
+            <option value="AED">AED - د.إ UAE Dirham</option>
+            <option value="SAR">SAR - ﷼ Saudi Riyal</option>
+            <option value="EUR">EUR - € Euro</option>
+            <option value="GBP">GBP - £ British Pound</option>
+            <option value="AUD">AUD - $ Australian Dollar</option>
+        </select>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    {% for msg in messages %}
+    <div class="flash alert alert-info">{{ msg }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="container">
+        <h1 class="page-title">Welcome back, {{ username }}!</h1>
+
+        <div class="row stats-cards g-4">
+            <div class="col-md-3">
+                <div class="card text-white">
+                    <div class="card-body">
+                        <h5>Estimated Balance</h5>
+                        <h2 id="earnings-amount">₹{{ "%.2f"|format(balance) }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white" style="background:rgba(255,107,107,0.3);">
+                    <div class="card-body">
+                        <h5>Total Spends</h5>
+                        <h2 id="total-spend">₹{{ "%.2f"|format(total_spend) }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white" style="background:rgba(78,205,196,0.3);">
+                    <div class="card-body">
+                        <h5>This Month</h5>
+                        <h2 id="this-month">₹{{ "%.2f"|format(this_month_spend) }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <a href="/chatbot" style="text-decoration: none;">
+                    <div class="card text-white" style="background: linear-gradient(135deg, rgba(0, 255, 234, 0.2), rgba(255, 0, 200, 0.2));">
+                        <div class="card-body">
+                            <h5>AI Insights</h5>
+                            <h2><i class="fas fa-magic"></i> Ask AI</h2>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-lg-8">
+                <h3 style="font-family:Orbitron; margin-bottom:20px;">Last 5 Expense Records</h3>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Amount</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exp in recent_transactions %}
+                            <tr {% if exp[3] == 'Income' %}style="color: #00ffea;"{% endif %}>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ exp[1] }}</td>
+                                <td>{{ exp[2] or "No description" }}</td>
+                                <td>{{ exp[3] }}</td>
+                                <td class="expense-amount">{% if exp[3] == 'Income' %}+{% endif %}₹{{ "%.2f"|format(exp[4]) }}</td>
+                                <td>
+                                    <a href="{{ url_for('edit_expense', id=exp[0]) }}" class="text-info">Edit</a> |
+                                    <a href="/delete/{{ exp[0] }}" class="text-danger" onclick="return confirm('Delete?')">Delete</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-container">
+                    <h4 style="text-align:center; margin-bottom:20px;">Category Breakdown</h4>
+                    <small style="display:block; text-align:center; opacity:0.6;">(Excludes Income)</small>
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="chart-container">
+                    <h4 style="text-align:center; margin-bottom:20px;">Monthly Spending Trend</h4>
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="advanced-analysis">
+            <h2 class="analysis-title">Advanced Financial Insights</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="plotly-chart">
+                        <h4 style="text-align:center; margin-bottom:20px;">Interactive Category Spending</h4>
+                        <div id="plotly-pie"></div>
+                        <button class="download-btn" onclick="downloadPlotly('plotly-pie', 'category_spending.png')">Download PNG</button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="plotly-chart">
+                        <h4 style="text-align:center; margin-bottom:20px;">Interactive Monthly Trend</h4>
+                        <div id="plotly-line"></div>
+                        <button class="download-btn" onclick="downloadPlotly('plotly-line', 'monthly_trend.png')">Download PNG</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center">
+            <button class="pdf-report-btn" onclick="generatePDF(this)">
+                <i class="fas fa-file-pdf"></i> Download Beautiful PDF Report
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2025 Opti-Budget Engine • Smart financial tracking with AI</p>
+    </footer>
+
+    <script>
+        // Chart.js logic (Untouched)
+        new Chart(document.getElementById('pieChart'), {
+            type: 'doughnut',
+            data: {
+                labels: {{ categories|tojson }},
+                datasets: [{
+                    data: {{ amounts|tojson }},
+                    backgroundColor: ['#ff6b6b','#4ecdc4','#45b7d1','#f9ca24','#6c5ce7','#a29bfe','#00ffea','#ff00c8']
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { labels: { color: 'white' } } } }
+        });
+
+        new Chart(document.getElementById('lineChart'), {
+            type: 'line',
+            data: {
+                labels: {{ months|tojson }},
+                datasets: [{
+                    label: 'Monthly Spending',
+                    data: {{ monthly_amounts|tojson }},
+                    borderColor: '#4ecdc4',
+                    backgroundColor: 'rgba(78,205,196,0.2)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { labels: { color: 'white' } } },
+                scales: { y: { ticks: { color: 'white' } }, x: { ticks: { color: 'white' } } }
+            }
+        });
+
+        // Plotly logic (Untouched)
+        var pieData = { values: {{ amounts|tojson }}, labels: {{ categories|tojson }}, type: 'pie', marker: { colors: ['#ff6b6b','#4ecdc4','#45b7d1','#f9ca24','#6c5ce7','#a29bfe'] }, textinfo: 'label+percent' };
+        Plotly.newPlot('plotly-pie', [pieData], { responsive: true, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: 'white' } });
+
+        var lineData = { x: {{ months|tojson }}, y: {{ monthly_amounts|tojson }}, type: 'scatter', mode: 'lines+markers', line: { color: '#4ecdc4', width: 4 }, marker: { size: 10 } };
+        Plotly.newPlot('plotly-line', [lineData], { responsive: true, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: 'white' } });
+
+        function downloadPlotly(divId, filename) {
+            Plotly.downloadImage(divId, { format: 'png', width: 1000, height: 600, filename: filename });
+        }
+    </script>
+
+    <script>
+        // Currency Converter Logic (Untouched)
+        const currencySymbols = { INR: '₹', USD: '$', CAD: '$', AED: 'د.إ', SAR: '﷼', EUR: '€', GBP: '£', AUD: '$' };
+        const approxRatesToINR = { INR: 1, USD: 84, CAD: 61, AED: 23, SAR: 22.4, EUR: 90, GBP: 105, AUD: 55 };
+        const fixedEarningsINR = {{ balance }};
+
+        function formatNumber(num) { return new Intl.NumberFormat('en-IN', { maximumSignificantDigits: 6 }).format(num); }
+
+        function updateAllAmounts() {
+            const selectedCurrency = document.getElementById('currency-select').value;
+            const symbol = currencySymbols[selectedCurrency];
+            const rate = approxRatesToINR[selectedCurrency];
+
+            fetch('/set_currency', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({currency: symbol})
+            });
+            localStorage.setItem('selectedCurrency', selectedCurrency);
+
+            const earningsConverted = fixedEarningsINR / rate;
+            document.getElementById('earnings-amount').textContent = `${symbol}${formatNumber(earningsConverted)}`;
+
+            ['total-spend', 'this-month'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el){
+                    let originalText = el.dataset.original || el.textContent.trim();
+                    let inrValue = parseFloat(originalText.replace(/[^0-9.-]/g, '').replace(/,/g, ''));
+                    if (!isNaN(inrValue)) {
+                        let converted = inrValue / rate;
+                        el.textContent = `${symbol}${formatNumber(converted)}`;
+                    }
+                }
+            });
+
+            document.querySelectorAll('.expense-amount').forEach(el => {
+                let originalText = el.dataset.original || el.textContent.trim();
+                let inrValue = parseFloat(originalText.replace(/[^0-9.-]/g, '').replace(/,/g, ''));
+                if (!isNaN(inrValue)) {
+                    let converted = inrValue / rate;
+                    el.textContent = `${symbol}${formatNumber(converted)}`;
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedCurrency = localStorage.getItem('selectedCurrency');
+            if (savedCurrency) document.getElementById('currency-select').value = savedCurrency;
+            document.querySelectorAll('#total-spend, #this-month, .expense-amount').forEach(el => {
+                el.dataset.original = el.textContent.trim();
+            });
+            updateAllAmounts();
+        });
+
+        document.getElementById('currency-select').addEventListener('change', updateAllAmounts);
+    </script>
+
+    <script>
+        // UPDATED: FIXED PDF Generator Logic to match 'generatePDF' function call
+        function generatePDF(button) {
+            const { jsPDF } = window.jspdf;
+            const pdfCurrencySymbols = { INR: '₹', USD: '$', CAD: '$', AED: 'د.إ', SAR: '﷼', EUR: '€', GBP: '£', AUD: '$' };
+            const pdfApproxRatesToINR = { INR: 1, USD: 84, CAD: 61, AED: 23, SAR: 22.4, EUR: 90, GBP: 105, AUD: 55 };
+
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            button.disabled = true;
+
+            try {
+                const doc = new jsPDF('p', 'mm', 'a4');
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const selectedCurrency = document.getElementById('currency-select').value;
+                const symbol = pdfCurrencySymbols[selectedCurrency];
+                const rate = pdfApproxRatesToINR[selectedCurrency];
+
+                doc.setFontSize(22);
+                doc.setTextColor(40, 40, 40);
+                doc.text('Financial Report: Opti-Budget Engine', pageWidth / 2, 20, { align: 'center' });
+
+                doc.setFontSize(11);
+                doc.setTextColor(100, 100, 100);
+                doc.text(`User Name: {{ username }}`, 14, 35);
+                doc.text(`Generated On: ${new Date().toLocaleDateString()}`, 14, 41);
+                doc.text(`Report Currency: ${selectedCurrency}`, 14, 47);
+
+                let totalExpenditure = 0;
+                const tableRows = [];
+
+                {% for exp in all_expenses %}
+                (function() {
+                    const rawAmt = parseFloat("{{ exp[4] }}") || 0;
+                    const category = "{{ exp[3] }}";
+                    const convertedAmt = rawAmt / rate;
+
+                    if (category !== 'Income') {
+                        totalExpenditure += convertedAmt;
+                    }
+
+                    tableRows.push([
+                        "{{ loop.index }}",
+                        "{{ exp[1] }}",
+                        "{{ exp[2] or 'No description' }}",
+                        category,
+                        (category === 'Income' ? "+" : "") + convertedAmt.toFixed(2)
+                    ]);
+                })();
+                {% endfor %}
+
+                tableRows.push([
+                    { content: `TOTAL EXPENDITURE (${selectedCurrency})`, colSpan: 4, styles: { halign: 'right', fontStyle: 'bold', fillColor: [240, 240, 240] } },
+                    { content: totalExpenditure.toFixed(2), styles: { fontStyle: 'bold', fillColor: [240, 240, 240] } }
+                ]);
+
+                doc.autoTable({
+                    head: [['#', 'Date', 'Description', 'Category', `Amount` ]],
+                    body: tableRows,
+                    startY: 55,
+                    theme: 'grid',
+                    headStyles: { fillColor: [0, 255, 234], textColor: [20, 20, 20], fontStyle: 'bold' },
+                    styles: { fontSize: 9, cellPadding: 3 },
+                    alternateRowStyles: { fillColor: [250, 250, 250] }
+                });
+
+                doc.save(`OptiBudget_${selectedCurrency}_Report.pdf`);
+            } catch (err) {
+                console.error("PDF Generation Error:", err);
+                alert("Could not generate PDF. Check console for details.");
+            } finally {
+                button.innerHTML = '<i class="fas fa-file-pdf"></i> Download Beautiful PDF Report';
+                button.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

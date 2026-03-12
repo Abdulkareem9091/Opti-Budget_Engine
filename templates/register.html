@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register • Opti-Budget Engine</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* KEEPING ORIGINAL CSS AND LAYOUT */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Rajdhani',sans-serif;
+      color:white;
+      background:#000;
+      min-height:100vh;
+    }
+
+    .video-bg {
+      position:fixed;
+      inset:0;
+      z-index:-2;
+    }
+    .video-bg video {
+      width:100%; height:100%;
+      object-fit:cover;
+    }
+    .overlay {
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.85);
+      z-index:-1;
+    }
+
+    .navbar {
+      position:fixed;
+      top:0; width:100%;
+      padding:1.5rem 5%;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      z-index:1000;
+      background:rgba(0,0,0,0.4);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(255,255,255,0.1);
+    }
+    .logo { font-family:'Orbitron',sans-serif; font-size:1.8rem; color:white; }
+
+    /* Home Button Style */
+    .home-link {
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 20px;
+      border-radius: 50px;
+      background: rgba(255,255,255,0.1);
+      transition: 0.3s;
+    }
+    .home-link:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .container {
+      padding-top:120px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height: 100vh;
+    }
+
+    .register-box {
+      background:rgba(255,255,255,0.1);
+      backdrop-filter:blur(15px);
+      padding:40px;
+      border-radius:20px;
+      width:100%;
+      max-width:450px;
+      border:1px solid rgba(255,255,255,0.2);
+      text-align:center;
+    }
+
+    input {
+      width:100%;
+      padding:15px;
+      margin-bottom:20px;
+      background:rgba(255,255,255,0.1);
+      border:1px solid rgba(255,255,255,0.3);
+      border-radius:10px;
+      color:white;
+      outline:none;
+    }
+
+    button {
+      width:100%;
+      padding:15px;
+      background:white;
+      color:black;
+      border:none;
+      border-radius:10px;
+      font-weight:bold;
+      cursor:pointer;
+      margin-bottom: 20px;
+      transition: 0.3s;
+    }
+    button:hover {
+      background:#f0f0f0;
+      transform: translateY(-2px);
+    }
+
+    /* Login Link Style */
+    .login-footer {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.7);
+    }
+    .login-footer a {
+      color: #00ffea;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .login-footer a:hover {
+      text-shadow: 0 0 10px rgba(0,255,234,0.5);
+      color: white;
+    }
+
+    .flash-message {
+      padding:10px;
+      background:rgba(255,0,0,0.2);
+      margin-bottom:20px;
+      border-radius:10px;
+      border: 1px solid rgba(255,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="video-bg">
+    <video autoplay muted loop playsinline>
+      <source src="https://v.ftcdn.net/15/09/67/79/700_F_1509677980_BKxnU8RWwicYg1pZq0swdUGasH6UjfOc_ST.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="overlay"></div>
+
+  <div class="navbar">
+    <div class="logo">Opti-Budget Engine</div>
+    <a href="/" class="home-link">Home</a>
+  </div>
+
+  <div class="container">
+    <div class="register-box">
+      <h2 style="font-family:Orbitron; margin-bottom:30px;">Create Account</h2>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          {% for msg in messages %}
+            <div class="flash-message">{{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" onsubmit="return validateEmail()">
+        <input type="text" name="name" placeholder="Full Name (optional)">
+        <input type="email" id="email" name="email" placeholder="Email" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <button type="submit">Register Engine</button>
+      </form>
+
+      <div class="login-footer">
+        Already have an account? <a href="/login">Login</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function validateEmail() {
+      const email = document.getElementById('email').value;
+      if (!email.includes('@')) {
+        alert("Please enter a valid email address");
+        return false;
+      }
+      return true;
+    }
+  </script>
+</body>
+</html>

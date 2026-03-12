@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opti-Budget Engine • AI Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* [KEEPING ORIGINAL CSS] */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Rajdhani',sans-serif;
+            color:white;
+            background:#000;
+            height:100vh;
+            overflow:hidden;
+        }
+
+        .video-bg {
+            position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1;
+        }
+        .video-bg video {
+            width:100vw; height:100vh; object-fit:cover;
+        }
+        .overlay {
+            position:absolute; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.85);
+        }
+
+        .navbar {
+            position:fixed; top:0; width:100%; padding:1.5rem 5%;
+            background:rgba(0,0,0,0.6); backdrop-filter:blur(10px);
+            display:flex; justify-content:space-between; align-items:center;
+            z-index:1000; border-bottom:1px solid rgba(255,255,255,0.2);
+        }
+        .logo {
+            font-family:'Orbitron',sans-serif; font-size:2rem; color:white;
+        }
+        .nav-links a {
+            color:white; margin:0 1.5rem; text-decoration:none;
+            padding:10px 20px; border-radius:50px; transition:0.3s;
+        }
+        .nav-links a:hover {
+            background:rgba(255,255,255,0.2);
+        }
+
+        .chat-wrapper {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            text-align: center;
+            padding: 120px 20px 40px;
+            flex-shrink: 0;
+        }
+        .chat-header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 5rem;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+        .chat-header p {
+            font-size: 1.8rem;
+            margin: 40px 0;
+            opacity: 0.9;
+        }
+
+        .upload-container {
+            margin: 20px auto;
+        }
+        .upload-btn {
+            padding:15px 40px;
+            border:2px solid white;
+            border-radius:50px;
+            color:white;
+            text-decoration:none;
+            font-weight:bold;
+            display:inline-block;
+            transition:0.4s;
+            cursor: pointer;
+        }
+        .upload-btn:hover {
+            background:rgba(255,255,255,0.2);
+            transform:scale(1.1);
+        }
+        #file-name-display {
+            display: block;
+            margin-top: 20px;
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+        #progress-text {
+            margin-top: 15px;
+            font-style: italic;
+            opacity: 0.8;
+        }
+
+        #messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 5%;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        .chat-message {
+            max-width: 85%;
+            padding: 20px 30px;
+            border-radius: 30px;
+            line-height: 1.7;
+            font-size: 1.4rem;
+            word-wrap: break-word;
+            animation: fadeIn 0.6s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .user-message {
+            align-self: flex-end;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .bot-message {
+            align-self: flex-start;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .typing {
+            font-style: italic;
+            opacity: 0.7;
+            align-self: flex-start;
+        }
+
+        .input-container {
+            padding: 20px 5%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255,255,255,0.2);
+            flex-shrink: 0;
+        }
+        .input-form {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            gap: 20px;
+            padding: 15px 30px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50px;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        #msg {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            outline: none;
+        }
+        #msg::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+        #send-btn {
+            padding: 15px 40px;
+            background: transparent;
+            border: 2px solid white;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.4s;
+        }
+        #send-btn:hover {
+            background:rgba(255,255,255,0.2);
+            transform: scale(1.1);
+        }
+
+        .has-messages .chat-header { display: none; }
+        .has-messages #messages { padding-top: 120px; }
+    </style>
+</head>
+<body>
+    <div class="video-bg">
+        <video autoplay muted loop playsinline>
+            <source src="https://v.ftcdn.net/15/09/67/79/700_F_1509677980_BKxnU8RWwicYg1pZq0swdUGasH6UjfOc_ST.mp4" type="video/mp4">
+        </video>
+        <div class="overlay"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="logo">Opti-Budget Engine</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="chat-wrapper" id="chat-wrapper">
+        <div class="chat-header">
+            <h1>AI Expense Assistant</h1>
+            <p>Track • Analyze • Ask • Save</p>
+
+            <div class="upload-container">
+                <label for="file-upload" class="upload-btn">
+                    <i class="fas fa-file-upload"></i> Upload PDF/Image
+                </label>
+                <input type="file" id="file-upload" hidden accept=".pdf,image/*" onchange="handleFileUpload(this)">
+                <span id="file-name-display"></span>
+                <div id="progress-text"></div>
+            </div>
+        </div>
+
+        <div id="messages">
+            <div class="chat-message bot-message">
+                <strong>Opti-Budget AI:</strong> Hello! 👋<br>
+                Main aapka AI expense manager hoon. Apna bill, bank statement, expense PDF ya receipt ki photo upload karein. Phir mujhse "Save all expenses" kahein, main sab ek saath save kar doonga!
+            </div>
+        </div>
+
+        <div class="input-container">
+            <div class="input-form">
+                <input type="text" id="msg" placeholder="Message likhein..." autocomplete="off">
+                <button id="send-btn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.7.76/pdf.min.mjs" type="module"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+    <script type="module">
+        import { GlobalWorkerOptions, getDocument } from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.7.76/pdf.min.mjs";
+        GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.7.76/pdf.worker.min.mjs";
+
+        let docText = "";
+        let docUploaded = false;
+
+        const fileNameDiv = document.getElementById('file-name-display');
+        const progressText = document.getElementById('progress-text');
+        const chatWrapper = document.getElementById('chat-wrapper');
+
+        window.handleFileUpload = function(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            if (file.type === "application/pdf") {
+                handlePDF(file);
+            } else if (file.type.startsWith("image/")) {
+                handleImage(file);
+            } else {
+                alert("Sirf PDF ya Image upload karein!");
+            }
+        };
+
+        async function handlePDF(file) {
+            fileNameDiv.textContent = `Uploaded PDF: ${file.name}`;
+            progressText.textContent = "Processing PDF... (0%)";
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const loadingTask = getDocument({ data: arrayBuffer });
+                const pdf = await loadingTask.promise;
+                const numPages = pdf.numPages;
+                let fullText = "";
+                for (let i = 1; i <= numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    textContent.items.forEach(item => fullText += item.str + " ");
+                    fullText += "\n\n";
+                    progressText.textContent = `Processing... (${Math.round((i / numPages) * 100)}%)`;
+                }
+                docText = fullText.trim().substring(0, 15000);
+                docUploaded = true;
+                addMessage("bot", `✅ PDF successfully processed! Ab aap "Save all expenses" bol kar saare kharche ek saath record kar sakte hain.`);
+                progressText.textContent = "";
+            } catch (err) {
+                addMessage("bot", "❌ PDF processing error.");
+                progressText.textContent = "";
+            }
+        }
+
+        async function handleImage(file) {
+            fileNameDiv.textContent = `Uploaded Image: ${file.name}`;
+            progressText.textContent = "Scanning image (OCR)...";
+            try {
+                const result = await Tesseract.recognize(file, 'eng', {
+                    logger: m => {
+                        if(m.status === 'recognizing text') {
+                            progressText.textContent = `Scanning... ${Math.round(m.progress * 100)}%`;
+                        }
+                    }
+                });
+                docText = result.data.text.trim().substring(0, 10000);
+                docUploaded = true;
+                addMessage("bot", "✅ Receipt image scanned! Ab aap iske baare mein puch sakte hain ya saare kharche save kar sakte hain.");
+            } catch (err) {
+                addMessage("bot", "❌ Image scan error.");
+            }
+            progressText.textContent = "";
+        }
+
+        function addMessage(sender, text) {
+            const messages = document.getElementById('messages');
+            const div = document.createElement('div');
+            div.className = `chat-message ${sender}-message`;
+            div.innerHTML = `<strong>${sender === 'user' ? 'You' : 'Opti-Budget AI'}:</strong> ${text}`;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+            if (messages.children.length > 1) chatWrapper.classList.add('has-messages');
+        }
+
+        // UPDATED: Sync-aware sendMessage function
+        async function sendMessage() {
+            const msgInput = document.getElementById('msg');
+            const message = msgInput.value.trim();
+            if (!message) return;
+
+            addMessage('user', message);
+            msgInput.value = '';
+
+            const typing = document.createElement('div');
+            typing.className = 'chat-message bot-message typing';
+            typing.textContent = "AI is thinking...";
+            document.getElementById('messages').appendChild(typing);
+
+            try {
+                // Send docText as context only if it hasn't been processed/cleared yet
+                let context = docUploaded ? docText : "";
+
+                const response = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        message: message,
+                        context: context
+                    })
+                });
+
+                const data = await response.json();
+                typing.remove();
+
+                if (data.error) {
+                    addMessage('bot', "Error: " + data.error);
+                } else {
+                    const botReply = data.choices ? data.choices[0].message.content : data.reply;
+                    addMessage('bot', botReply.replace(/\n/g, '<br>'));
+
+                    // NEW: Clear the local context once data is saved to prevent duplicates
+                    if (data.clear_context) {
+                        docText = "";
+                        docUploaded = false;
+                        document.getElementById('file-name-display').textContent = "Data synced to account.";
+                    }
+                }
+
+            } catch (error) {
+                if(document.querySelector('.typing')) document.querySelector('.typing').remove();
+                addMessage('bot', "Connection error.");
+            }
+        }
+
+        document.getElementById('send-btn').addEventListener('click', sendMessage);
+        document.getElementById('msg').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+    </script>
+</body>
+</html>

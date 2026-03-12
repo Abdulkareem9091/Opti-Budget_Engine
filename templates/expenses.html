@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Expenses • Opti-Budget Engine</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Rajdhani',sans-serif;
+      color:white;
+      background:#000;
+      min-height:100vh;
+    }
+
+    .video-bg {
+      position:fixed;
+      top:0; left:0;
+      width:100%; height:100%;
+      z-index:-1;
+    }
+    .video-bg video {
+      width:100vw; height:100vh;
+      object-fit:cover;
+    }
+    .overlay {
+      position:absolute;
+      top:0; left:0;
+      width:100%; height:100%;
+      background:rgba(0,0,0,0.85);
+    }
+
+    .navbar {
+      position:fixed;
+      top:0; width:100%;
+      padding:1.5rem 5%;
+      background:rgba(0,0,0,0.6);
+      backdrop-filter:blur(10px);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      z-index:1000;
+      border-bottom:1px solid rgba(255,255,255,0.2);
+    }
+    .logo {
+      font-family:'Orbitron',sans-serif;
+      font-size:2rem;
+      color:white;
+      text-decoration: none;
+    }
+    .nav-links a {
+      color:white;
+      margin:0 1.5rem;
+      text-decoration:none;
+      padding:10px 20px;
+      border-radius:50px;
+      transition:0.3s;
+    }
+    .nav-links a:hover {
+      background:rgba(255,255,255,0.2);
+    }
+
+    .container {
+      padding:120px 5% 100px;
+      position: relative;
+    }
+
+    /* Action Buttons Header Area */
+    .action-header {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .btn-add {
+      padding: 12px 25px;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: bold;
+      font-family: 'Orbitron';
+      border: 1px solid rgba(255,255,255,0.3);
+      transition: 0.3s;
+    }
+    .btn-add:hover {
+      background: white;
+      color: black;
+    }
+
+    .btn-delete-all {
+      background: #ff4757;
+      color: white;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      font-family: 'Orbitron';
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-delete-all:hover {
+      background: #ff6b6b;
+      transform: scale(1.02);
+    }
+
+    .filter-form {
+      background:rgba(255,255,255,0.1);
+      padding:20px;
+      border-radius:20px;
+      margin-bottom:40px;
+      display:flex;
+      gap:20px;
+      justify-content:center;
+      align-items: center;
+      backdrop-filter: blur(5px);
+    }
+
+    input, select {
+      padding:12px;
+      background:rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius:10px;
+      color:white;
+      outline: none;
+    }
+
+    option {
+      background: #111;
+      color: white;
+    }
+
+    .btn-filter {
+      padding:10px 30px;
+      background:white;
+      color:black;
+      border:none;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight: bold;
+      font-family: 'Orbitron';
+      transition: 0.3s;
+    }
+
+    .btn-filter:hover {
+      background: #00ffcc;
+      transform: scale(1.05);
+    }
+
+    .btn-clear {
+      color: white;
+      text-decoration: none;
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+
+    table {
+      width:100%;
+      border-collapse:collapse;
+      background:rgba(255,255,255,0.05);
+      border-radius:20px;
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    th, td {
+      padding:18px;
+      text-align:left;
+      font-size: 1.1rem;
+    }
+    th {
+      background:rgba(255,255,255,0.15);
+      font-family: 'Orbitron';
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    td {
+      border-bottom:1px solid rgba(255,255,255,0.1);
+    }
+
+    .delete {
+      color:#ff6b6b;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .edit {
+        color: #00ffcc;
+        text-decoration: none;
+        margin-right: 15px;
+        font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="video-bg">
+    <video autoplay muted loop playsinline>
+      <source src="https://v.ftcdn.net/15/09/67/79/700_F_1509677980_BKxnU8RWwicYg1pZq0swdUGasH6UjfOc_ST.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+  </div>
+
+  <nav class="navbar">
+    <a href="/" class="logo">Opti-Budget Engine</a>
+    <div class="nav-links">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/chatbot">AI Chatbot</a>
+      <a href="/logout">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2 style="font-family:Orbitron; font-size:3rem; margin-bottom:30px; text-align:center;">All Expenses</h2>
+
+    <div class="action-header">
+        <a href="/add-expense" class="btn-add">
+            <i class="fas fa-plus"></i> Add Expense
+        </a>
+
+        <form action="/delete_all" method="POST" onsubmit="return confirm('⚠️ WARNING: This will delete ALL your expenses permanently. Are you sure?');">
+            <button type="submit" class="btn-delete-all">
+                <i class="fas fa-trash-alt"></i> Delete All Expenses
+            </button>
+        </form>
+    </div>
+
+    <form class="filter-form" action="/expenses" method="GET">
+      <select name="category">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if sel_cat == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+
+      <input type="month" name="month" value="{{ sel_month }}">
+
+      <button type="submit" class="btn-filter">FILTER</button>
+      <a href="/expenses" class="btn-clear">Clear All</a>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Category</th>
+          <th>Amount</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for exp in expenses %}
+          <tr>
+            <td>{{ exp[1] }}</td>
+            <td>{{ exp[2] }}</td>
+            <td>{{ exp[3] }}</td>
+            <td style="font-weight: bold; color: {% if exp[3] == 'Income' %}#00ffcc{% else %}white{% endif %};">
+                ₹{{ exp[4] }}
+            </td>
+            <td>
+              <a href="/edit/{{ exp[0] }}" class="edit">Edit</a>
+              <a href="/delete/{{ exp[0] }}" class="delete" onclick="return confirm('Are you sure you want to delete this record?');">Delete</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

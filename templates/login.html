@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login • Opti-Budget Engine</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Rajdhani',sans-serif;
+      color:white;
+      background:#000;
+      min-height:100vh;
+    }
+
+    .video-bg {
+      position:fixed;
+      top:0; left:0;
+      width:100%; height:100%;
+      z-index:-1;
+    }
+    .video-bg video {
+      width:100vw; height:100vh;
+      object-fit:cover;
+    }
+    .overlay {
+      position:absolute;
+      top:0; left:0;
+      width:100%; height:100%;
+      background:rgba(0,0,0,0.85);
+    }
+
+    .navbar {
+      position:fixed;
+      top:0; width:100%;
+      padding:1.5rem 5%;
+      background:rgba(0,0,0,0.6);
+      backdrop-filter:blur(10px);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      z-index:1000;
+      border-bottom:1px solid rgba(255,255,255,0.2);
+    }
+    .logo {
+      font-family:'Orbitron',sans-serif;
+      font-size:2rem;
+      color:white;
+    }
+    .nav-links a {
+      color:white;
+      margin:0 1.5rem;
+      text-decoration:none;
+      padding:10px 20px;
+      border-radius:50px;
+      transition:0.3s;
+    }
+    .nav-links a:hover {
+      background:rgba(255,255,255,0.2);
+    }
+
+    .container {
+      padding:150px 5% 50px;
+      text-align:center;
+    }
+
+    .login-box {
+      max-width:500px;
+      margin:0 auto;
+      background:rgba(255,255,255,0.1);
+      backdrop-filter:blur(15px);
+      padding:50px 40px;
+      border-radius:20px;
+      border:1px solid rgba(255,255,255,0.3);
+    }
+
+    input {
+      width:100%;
+      padding:15px;
+      margin:12px 0;
+      background:rgba(255,255,255,0.1);
+      border:none;
+      border-radius:10px;
+      color:white;
+      font-size:1.1rem;
+    }
+    input::placeholder {
+      color:rgba(255,255,255,0.7);
+    }
+
+    button {
+      width:100%;
+      padding:15px;
+      background:white;
+      color:black;
+      border:none;
+      border-radius:10px;
+      font-weight:bold;
+      cursor:pointer;
+      font-size:1.1rem;
+    }
+    button:hover {
+      background:#f0f0f0;
+    }
+
+    .flash {
+      padding:15px;
+      background:rgba(255,255,255,0.2);
+      margin:20px auto;
+      max-width:500px;
+      border-radius:10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="video-bg">
+    <video autoplay muted loop playsinline>
+      <source src="https://v.ftcdn.net/15/09/67/79/700_F_1509677980_BKxnU8RWwicYg1pZq0swdUGasH6UjfOc_ST.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+  </div>
+
+  <nav class="navbar">
+    <div class="logo">Opti-Budget Engine</div>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/login">Login</a>
+      <a href="/register">Register</a>
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="flash">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="container">
+    <div class="login-box">
+      <h2 style="font-family:Orbitron; font-size:2.5rem; margin-bottom:30px;">Login</h2>
+      <form method="POST">
+        <input type="email" name="email" placeholder="Email" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+      </form>
+      <p style="margin-top:25px; font-size:1rem;">
+        Don't have an account?
+        <a href="/register" style="color:white; text-decoration:underline;">Register here</a>
+      </p>
+    </div>
+  </div>
+</body>
+</html>
